@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awesome Quiz App</title>
+    <style>
+        /* CSS Styling - Flexbox ka use */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-header {
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Quiz Buttons Styling */
+        .option-btn {
+            background-color: #f0f2f5;
+            border: 2px solid #e4e6eb;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 1rem;
+            color: #4b5563;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover {
+            background-color: #e0e7ff;
+            border-color: #6366f1;
+            color: #4f46e5;
+        }
+
+        /* Selected State */
+        .option-btn.selected {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+            color: white;
+        }
+
+        .next-btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 24px;
+            transition: background 0.2s ease;
+        }
+
+        .next-btn:hover {
+            background-color: #059669;
+        }
+
+        .score-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .score-container h3 {
+            font-size: 1.8rem;
+            color: #10b981;
+            margin-bottom: 15px;
+        }
+
+        .restart-btn {
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz">
+        <div id="quiz-content">
+            <div class="quiz-header">
+                <h2 id="question">Question text goes here...</h2>
+            </div>
+            <div class="options-container">
+                <button class="option-btn" onclick="selectOption(this, 'a')" id="btn-a">Option A</button>
+                <button class="option-btn" onclick="selectOption(this, 'b')" id="btn-b">Option B</button>
+                <button class="option-btn" onclick="selectOption(this, 'c')" id="btn-c">Option C</button>
+                <button class="option-btn" onclick="selectOption(this, 'd')" id="btn-d">Option D</button>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="loadNextQuestion()">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Logic - Data aur Functions
+        const quizData = [
+            {
+                question: "CSS Grid aur Flexbox ma se 2-Dimensional layout kaunsa hai?",
+                a: "Flexbox",
+                b: "CSS Grid",
+                c: "Dono hain",
+                d: "Koi bhi nahi",
+                correct: "b"
+            },
+            {
+                question: "HTML ka poora naam (Full Form) kya hai?",
+                a: "HighText Machine Language",
+                b: "HyperText Markup Language",
+                c: "HyperText Market Language",
+                d: "Ziyada Text Wali Language",
+                correct: "b"
+            },
+            {
+                question: "JavaScript ma variables banane ke liye kaunsa keyword use hota hai?",
+                a: "var",
+                b: "let",
+                c: "const",
+                d: "Yeh sab use hote hain",
+                correct: "d"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        const questionEl = document.getElementById('question');
+        const btnA = document.getElementById('btn-a');
+        const btnB = document.getElementById('btn-b');
+        const btnC = document.getElementById('btn-c');
+        const btnd = document.getElementById('btn-d');
+        const quizContent = document.getElementById('quiz-content');
+        const quizContainer = document.getElementById('quiz');
+
+        // Quiz shuru karne ka function
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            quizContainer.innerHTML = `
+                <div id="quiz-content">
+                    <div class="quiz-header">
+                        <h2 id="question">Question text goes here...</h2>
+                    </div>
+                    <div class="options-container">
+                        <button class="option-btn" onclick="selectOption(this, 'a')" id="btn-a">Option A</button>
+                        <button class="option-btn" onclick="selectOption(this, 'b')" id="btn-b">Option B</button>
+                        <button class="option-btn" onclick="selectOption(this, 'c')" id="btn-c">Option C</button>
+                        <button class="option-btn" onclick="selectOption(this, 'd')" id="btn-d">Option D</button>
+                    </div>
+                    <button class="next-btn" id="next-btn" onclick="loadNextQuestion()">Next Question</button>
+                </div>
+            `;
+            loadQuestion();
+        }
+
+        // Screen par sawal dikhane ka function
+        function loadQuestion() {
+            resetOptions();
+            selectedAnswer = null;
+            
+            const currentQuizData = quizData[currentQuestionIndex];
+            
+            document.getElementById('question').innerText = currentQuizData.question;
+            document.getElementById('btn-a').innerText = currentQuizData.a;
+            document.getElementById('btn-b').innerText = currentQuizData.b;
+            document.getElementById('btn-c').innerText = currentQuizData.c;
+            document.getElementById('btn-d').innerText = currentQuizData.d;
+        }
+
+        // Jab user kisi option par click kare
+        function selectOption(button, answer) {
+            resetOptions();
+            button.classList.add('selected'); // Clicked button ko blue color dene ke liye
+            selectedAnswer = answer;
+        }
+
+        // Purani selection khatam karne ke liye
+        function resetOptions() {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+        }
+
+        // Next button click hone par logic
+        function loadNextQuestion() {
+            if (selectedAnswer === null) {
+                alert("Yar, pehle koi option toh select karo!");
+                return;
+            }
+
+            // Score check karna
+            if (selectedAnswer === quizData[currentQuestionIndex].correct) {
+                score++;
+            }
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                // Agar saare sawal khatam ho gaye toh result dikhao
+                showResult();
+            }
+        }
+
+        // Result screen
+        function showResult() {
+            quizContainer.innerHTML = `
+                <div class="score-container">
+                    <h3>Quiz Complete! 🎉</h3>
+                    <p style="font-size: 1.2rem; margin-bottom: 20px;">Aapka Score: <strong>${score} / ${quizData.length}</strong></p>
+                    <button class="restart-btn" onclick="startQuiz()">Dubara Khelo</button>
+                </div>
+            `;
+        }
+
+        // Pehli dafa page load hone par quiz chalana
+        loadQuestion();
+    </script>
+</body>
+</html>
